@@ -39,7 +39,7 @@ button.secondary{background:#344750}button:disabled{opacity:.4}
 </section>
 <section id="match" class="hidden">
  <div class="row"><b id="matchteams">MATCH</b><b id="clock">00:00</b></div><div class="big" style="text-align:center" id="score">0 : 0</div>
- <canvas id="field" width="720" height="470"></canvas><p class="muted" id="info">Управляй игроком и забивай!</p>
+ <canvas id="field" width="720" height="470" style="width:100%;height:auto;display:block;aspect-ratio:720/470;box-shadow:0 8px 24px #0008"></canvas><p class="muted" id="info">Управляй игроком и забивай!</p>
  <div class="controls"><button class="secondary" data-move="left">◀</button><button class="secondary" data-move="up">▲</button><button class="secondary" data-move="right">▶</button><button class="secondary" data-move="down">▼</button><button id="pass">ПАС</button><button id="shoot">УДАР</button></div>
  <button class="secondary" id="end" style="width:100%;margin-top:10px">Завершить матч</button>
 </section>
@@ -108,4 +108,5 @@ document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addE
 $('pass').onclick=()=>{ball.vx=8;ball.vy=(Math.random()-.5)*7;$('info').textContent='Передача!'};$('shoot').onclick=()=>{ball.vx=17;ball.vy=(Math.random()-.5)*5;$('info').textContent='УДАР ПО ВОРОТАМ!'};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script><script src="./leagues.js"></script>
+<script src="./match3d.js"></script>
 </body></html>
