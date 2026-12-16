@@ -108,5 +108,5 @@ document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addE
 $('pass').onclick=()=>{ball.vx=8;ball.vy=(Math.random()-.5)*7;$('info').textContent='Передача!'};$('shoot').onclick=()=>{ball.vx=17;ball.vy=(Math.random()-.5)*5;$('info').textContent='УДАР ПО ВОРОТАМ!'};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script><script src="./leagues.js"></script>
-<script src="./match3d.js"></script>
+<script type="module" src="./match3d.js"></script>
 </body></html>
