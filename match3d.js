@@ -4,7 +4,6 @@ const $=id=>document.getElementById(id),canvas=$('field');if(!canvas)return;
 let renderer,scene,camera,clock,raf,timer,secs=0,hs=0,as=0,over=false;
 let players=[],opponents=[],player,ball,ballVel=new THREE.Vector3(),keys={},clubName='';
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-try{
 renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:false});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(720,470,false);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;
 scene=new THREE.Scene();scene.background=new THREE.Color(0x91b5cc);scene.fog=new THREE.Fog(0x91b5cc,100,190);
 camera=new THREE.PerspectiveCamera(48,720/470,.1,300);camera.position.set(5,42,57);camera.lookAt(0,0,0);
@@ -49,5 +48,4 @@ $('pass').onclick=()=>{let mate=players.filter(p=>p!==player).sort((a,b)=>a.posi
 $('shoot').onclick=()=>{let dir=new THREE.Vector3(50-ball.position.x,1.3,-ball.position.z).normalize();ballVel.copy(dir.multiplyScalar(34));$('info').textContent='УДАР ПО ВОРОТАМ!'};
 $('end').onclick=finish;$('return').onclick=()=>{$('result').classList.add('hidden');$('career').classList.remove('hidden');if(typeof window.render==='function')window.render()};
 window.addEventListener('resize',()=>{renderer.setSize(720,470,false);draw()});
-})().catch(e=>{console.error(e);$('info').textContent='Не удалось загрузить 3D. Проверь интернет-соединение.'});
 })();
