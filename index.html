@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101a20">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg">
+<title>FC 27 Career</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101a20;color:#fff;font:16px system-ui,sans-serif}
+#app{max-width:650px;margin:auto;padding:14px;min-height:100dvh}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+h1{font-size:25px;margin:0}.muted{color:#aebfc5;font-size:12px}
+.panel{background:#1c2b33;border:1px solid #35464d;border-radius:14px;padding:13px;margin:10px 0}
+button{border:0;border-radius:10px;background:#247b50;color:white;padding:12px;font-weight:750;font-size:15px;cursor:pointer}
+button.secondary{background:#344750}button:disabled{opacity:.4}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hidden{display:none!important}.club{display:flex;flex-direction:column;text-align:left;min-height:95px}
+.big{font-size:27px;font-weight:900}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.player{display:flex;justify-content:space-between;gap:8px;background:#263c46;padding:10px;border-radius:9px;margin:6px 0;font-size:13px}
+.stat{background:#253942;border-radius:9px;padding:9px;text-align:center;flex:1}
+#field{width:100%;background:#207345;border:2px solid #e5f0e5;border-radius:8px;touch-action:none}
+.controls{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.controls button{min-height:52px}
+</style>
+</head>
+<body><main id="app">
+<header><div><div class="muted">MOBILE FOOTBALL SIMULATOR</div><h1>FC 27 CAREER</h1></div><div class="muted" id="topclub">NEW CAREER</div></header>
+<section id="home">
+ <div class="panel"><div class="muted">YOUR FOOTBALL JOURNEY</div><div class="big">THE ROAD<br>TO GLORY ⚽</div><p class="muted">Создай карьеру, управляй клубом и выигрывай трофеи.</p></div>
+ <button style="width:100%" id="new">НОВАЯ КАРЬЕРА</button><button class="secondary hidden" style="width:100%;margin-top:8px" id="continue">ПРОДОЛЖИТЬ</button>
+</section>
+<section id="clubs" class="hidden"><h2>Выбери клуб</h2><div class="grid" id="clublist"></div><button class="secondary" id="back" style="width:100%;margin-top:10px">Назад</button></section>
+<section id="career" class="hidden">
+ <div class="panel row"><div><div class="muted">ТВОЙ КЛУБ</div><b id="clubname"></b><div class="muted" id="league"></div></div><div><div class="muted">БЮДЖЕТ</div><b id="budget"></b></div></div>
+ <div class="row"><div class="stat"><div class="muted">МЕСТО</div><b id="place">1</b></div><div class="stat"><div class="muted">ОЧКИ</div><b id="points">0</b></div><div class="stat"><div class="muted">ТУР</div><b id="round">1/10</b></div></div>
+ <div class="panel"><div class="muted">СЛЕДУЮЩИЙ МАТЧ</div><div class="row" style="margin:12px 0"><b id="myshort"></b><b>VS</b><b id="opponent"></b></div><button id="play" style="width:100%">ИГРАТЬ МАТЧ</button><button class="secondary" id="simulate" style="width:100%;margin-top:8px">СИМУЛИРОВАТЬ МАТЧ</button></div>
+ <div class="grid"><button class="secondary" id="squad">Состав</button><button class="secondary" id="market">Трансферы</button><button class="secondary" id="table">Таблица</button><button class="secondary" id="calendar">Календарь</button></div><div id="sub" class="panel hidden"></div>
+</section>
+<section id="match" class="hidden">
+ <div class="row"><b id="matchteams">MATCH</b><b id="clock">00:00</b></div><div class="big" style="text-align:center" id="score">0 : 0</div>
+ <canvas id="field" width="720" height="470"></canvas><p class="muted" id="info">Управляй игроком и забивай!</p>
+ <div class="controls"><button class="secondary" data-move="left">◀</button><button class="secondary" data-move="up">▲</button><button class="secondary" data-move="right">▶</button><button class="secondary" data-move="down">▼</button><button id="pass">ПАС</button><button id="shoot">УДАР</button></div>
+ <button class="secondary" id="end" style="width:100%;margin-top:10px">Завершить матч</button>
+</section>
+<section id="result" class="panel hidden" style="text-align:center"><div class="muted">МАТЧ ЗАВЕРШЁН</div><div class="big" id="final"></div><p id="resulttext"></p><button id="return" style="width:100%">В КАРЬЕРУ</button></section>
+<footer class="muted" style="text-align:center;margin:18px 0">Фанатский прототип. Составы и рейтинги могут отличаться от реальных.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), sections=['home','clubs','career','match','result'];
+function show(id){sections.forEach(x=>$(x).classList.toggle('hidden',x!==id))}
+const clubs=[
+['Real Madrid','RMA','La Liga','⚪',180,[['Kylian Mbappé',91,'ST'],['Vinícius Jr.',90,'LW'],['Jude Bellingham',90,'CAM'],['Federico Valverde',88,'CM'],['Aurélien Tchouaméni',85,'CDM'],['Eduardo Camavinga',84,'CM'],['Antonio Rüdiger',87,'CB'],['Éder Militão',85,'CB'],['Dani Carvajal',84,'RB'],['Ferland Mendy',83,'LB'],['Thibaut Courtois',89,'GK']]],
+['Barcelona','BAR','La Liga','🔵',120,[['Robert Lewandowski',88,'ST'],['Lamine Yamal',89,'RW'],['Raphinha',87,'LW'],['Pedri',89,'CM'],['Gavi',85,'CM'],['Frenkie de Jong',87,'CM'],['Ronald Araújo',86,'CB'],['Jules Koundé',86,'CB'],['Alejandro Balde',83,'LB'],['Pau Cubarsí',83,'CB'],['Marc-André ter Stegen',86,'GK']]],
+['Manchester City','MCI','Premier League','🩵',150,[['Erling Haaland',91,'ST'],['Phil Foden',89,'RW'],['Jérémy Doku',84,'LW'],['Rodri',91,'CDM'],['Bernardo Silva',88,'CM'],['Kevin De Bruyne',90,'CAM'],['Rúben Dias',88,'CB'],['Josko Gvardiol',86,'LB'],['John Stones',85,'CB'],['Rico Lewis',80,'RB'],['Ederson',88,'GK']]],
+['Liverpool','LIV','Premier League','🔴',130,[['Mohamed Salah',90,'RW'],['Virgil van Dijk',89,'CB'],['Alexis Mac Allister',87,'CM'],['Florian Wirtz',88,'CAM'],['Cody Gakpo',85,'LW'],['Dominik Szoboszlai',85,'CM'],['Ryan Gravenberch',84,'CDM'],['Ibrahima Konaté',86,'CB'],['Andy Robertson',84,'LB'],['Conor Bradley',81,'RB'],['Alisson',89,'GK']]],
+['Arsenal','ARS','Premier League','🔴',125,[['Bukayo Saka',89,'RW'],['Kai Havertz',86,'ST'],['Gabriel Martinelli',85,'LW'],['Martin Ødegaard',89,'CAM'],['Declan Rice',89,'CDM'],['Mikel Merino',84,'CM'],['William Saliba',89,'CB'],['Gabriel Magalhães',87,'CB'],['Ben White',85,'RB'],['Riccardo Calafiori',84,'LB'],['David Raya',86,'GK']]],
+['Paris Saint-Germain','PSG','Ligue 1','🔵',140,[['Ousmane Dembélé',88,'RW'],['Gonçalo Ramos',83,'ST'],['Bradley Barcola',86,'LW'],['Vitinha',88,'CM'],['João Neves',86,'CM'],['Warren Zaïre-Emery',84,'CM'],['Marquinhos',87,'CB'],['Achraf Hakimi',87,'RB'],['Nuno Mendes',86,'LB'],['Willian Pacho',84,'CB'],['Gianluigi Donnarumma',89,'GK']]],
+['Bayern Munich','BAY','Bundesliga','🔴',135,[['Harry Kane',91,'ST'],['Michael Olise',87,'RW'],['Luis Díaz',87,'LW'],['Jamal Musiala',90,'CAM'],['Joshua Kimmich',88,'CDM'],['Leon Goretzka',84,'CM'],['Dayot Upamecano',85,'CB'],['Jonathan Tah',86,'CB'],['Alphonso Davies',87,'LB'],['Konrad Laimer',84,'RB'],['Manuel Neuer',87,'GK']]]
+];
+let club,players=[],round=1,points=0,budget=0,played=[],opponents=['Chelsea','Tottenham','Newcastle','Aston Villa','Everton','West Ham','Brighton','Wolves','Fulham','Brentford'];
+function save(){localStorage.setItem('fc27save',JSON.stringify({club:club[0],players,round,points,budget,played}))}
+function load(){try{let d=JSON.parse(localStorage.getItem('fc27save'));club=clubs.find(c=>c[0]===d.club);if(!club)return false;({players,round,points,budget,played}=d);return true}catch(e){return false}}
+function render(){ $('clubname').textContent=club[0];$('league').textContent=club[2];$('budget').textContent='€'+budget+'M';$('points').textContent=points;$('place').textContent=Math.max(1,6-Math.floor(points/5));$('round').textContent=round+'/10';$('myshort').textContent=club[1];$('opponent').textContent=opponents[(round-1)%10];$('topclub').textContent=club[1]}
+function enter(c){club=c;players=c[5].map(p=>({name:p[0],rating:p[1],pos:p[2]}));round=1;points=0;budget=c[4];played=[];render();save();$('sub').classList.add('hidden');show('career')}
+$('new').onclick=()=>{$('clublist').innerHTML='';clubs.forEach(c=>{let b=document.createElement('button');b.className='club secondary';b.innerHTML=`<span style="font-size:25px">${c[3]}</span><b>${c[0]}</b><span class="muted">${c[2]} · €${c[4]}M</span>`;b.onclick=()=>enter(c);$('clublist').append(b)});show('clubs')};
+$('back').onclick=()=>show('home');
+if(load()){$('continue').classList.remove('hidden');$('continue').onclick=()=>{render();show('career')}}
+$('squad').onclick=()=>{let s=$('sub');s.classList.remove('hidden');s.innerHTML='<b>Основной состав</b>'+players.map((p,i)=>`<div class="player"><span>${i+1}. ${p.name}</span><b>${p.rating} · ${p.pos}</b></div>`).join('')};
+const market=[['Jude Bellingham',90,105,'CAM'],['Erling Haaland',91,130,'ST'],['Lamine Yamal',89,95,'RW'],['Bukayo Saka',89,95,'RW'],['Pedri',89,90,'CM'],['Victor Osimhen',87,75,'ST'],['Cole Palmer',88,90,'CAM']];
+$('market').onclick=()=>{let s=$('sub');s.classList.remove('hidden');s.innerHTML='<b>Трансферный рынок</b>'+market.map((p,i)=>`<div class="player"><span>${p[0]}<br><small class="muted">${p[3]} · ${p[1]}</small></span><button data-buy="${i}">€${p[2]}M</button></div>`).join('');s.querySelectorAll('[data-buy]').forEach(b=>b.onclick=()=>{let p=market[+b.dataset.buy];if(budget<p[2])return alert('Недостаточно средств');if(players.some(x=>x.name===p[0]))return alert('Игрок уже в составе');budget-=p[2];players.push({name:p[0],rating:p[1],pos:p[3]});save();render();$('market').click()})};
+$('table').onclick=()=>{$('sub').classList.remove('hidden');$('sub').innerHTML='<b>Таблица лиги</b>'+[[club[0],points],['Arsenal',18-round],['Liverpool',16-round],['Manchester City',15-round],['Chelsea',12-round]].sort((a,b)=>b[1]-a[1]).map((x,i)=>`<div class="player">${i+1}. ${x[0]} <b>${x[1]} оч.</b></div>`).join('')};
+$('calendar').onclick=()=>{$('sub').classList.remove('hidden');$('sub').innerHTML='<b>Календарь сезона</b>'+opponents.map((x,i)=>`<div class="player">Тур ${i+1} · ${x}<b>${played[i]||'Ожидается'}</b></div>`).join('')};
+let hs=0,as=0,secs=0,timer=null,raf=null,over=false,player={x:250,y:235},ball={x:360,y:235,vx:0,vy:0},keys={};
+function draw(){let c=$('field'),ctx=c.getContext('2d');ctx.clearRect(0,0,720,470);for(let i=0;i<8;i++){ctx.fillStyle=i%2?'#237849':'#1d7042';ctx.fillRect(i*90,0,90,470)}ctx.strokeStyle='white';ctx.lineWidth=3;ctx.strokeRect(10,10,700,450);ctx.beginPath();ctx.moveTo(360,10);ctx.lineTo(360,460);ctx.arc(360,235,65,Math.PI/2,-Math.PI/2,true);ctx.stroke();ctx.strokeRect(10,130,95,210);ctx.strokeRect(615,130,95,210);function guy(x,y,col,n){ctx.fillStyle=col;ctx.beginPath();ctx.arc(x,y,13,0,7);ctx.fill();ctx.fillStyle='white';ctx.font='bold 12px Arial';ctx.textAlign='center';ctx.fillText(n,x,y+4)}guy(player.x,player.y,'#f4f4f4','9');guy(520,235,'#db3944','4');for(let i=0;i<4;i++){guy(100+i*75,90+i%2*25,'#f4f4f4',''+(i+2));guy(460+i*50,340-i%2*20,'#db3944',''+(i+5))}ctx.fillStyle='white';ctx.beginPath();ctx.arc(ball.x,ball.y,8,0,7);ctx.fill()}
+function loop(){let last=0;function step(t){if(over)return;let dt=Math.min((t-last)/16||1,2);last=t;if(keys.left)player.x-=3*dt;if(keys.right)player.x+=3*dt;if(keys.up)player.y-=3*dt;if(keys.down)player.y+=3*dt;player.x=Math.max(25,Math.min(695,player.x));player.y=Math.max(25,Math.min(445,player.y));if(Math.hypot(player.x-ball.x,player.y-ball.y)<30){ball.vx=(ball.x-player.x)*.12;ball.vy=(ball.y-player.y)*.12}ball.x+=ball.vx;ball.y+=ball.vy;ball.vx*=.97;ball.vy*=.97;if(ball.x<8||ball.x>712){if(ball.x<8)as++;else hs++;ball={x:360,y:235,vx:0,vy:0};$('score').textContent=hs+' : '+as;$('info').textContent='ГОЛ!'}if(ball.y<8||ball.y>462)ball.vy*=-1;draw();raf=requestAnimationFrame(step)}raf=requestAnimationFrame(step)}
+function finish(){if(over)return;over=true;clearInterval(timer);cancelAnimationFrame(raf);played[round-1]=hs+':'+as;if(hs>as)points+=3;else if(hs===as)points++;round++;budget+=3;save();render();$('final').textContent=hs+' : '+as;$('resulttext').textContent=hs>as?'ПОБЕДА!':hs===as?'НИЧЬЯ':'ПОРАЖЕНИЕ';show('result')}
+function start(){hs=as=secs=0;over=false;player={x:250,y:235};ball={x:360,y:235,vx:0,vy:0};$('matchteams').textContent=club[1]+' vs '+opponents[(round-1)%10];$('score').textContent='0 : 0';$('clock').textContent='00:00';show('match');draw();loop();timer=setInterval(()=>{secs+=3;$('clock').textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');if(secs>=90)finish()},1000)}
+$('play').onclick=start;$('simulate').onclick=()=>{hs=Math.floor(Math.random()*4);as=Math.floor(Math.random()*3);finish()};$('end').onclick=finish;$('return').onclick=()=>{render();show('career')};
+document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
+$('pass').onclick=()=>{ball.vx=8;ball.vy=(Math.random()-.5)*7;$('info').textContent='Передача!'};$('shoot').onclick=()=>{ball.vx=17;ball.vy=(Math.random()-.5)*5;$('info').textContent='УДАР ПО ВОРОТАМ!'};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
