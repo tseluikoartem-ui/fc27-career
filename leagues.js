@@ -128,7 +128,7 @@
   function aiScore(home,away){
     const diff=teamRating(home)-teamRating(away);
     const hg=Math.max(0,Math.min(5,poisson(Math.max(.35,Math.min(2.8,1.28+diff/28)))));
-    const ag=Math.max(0,Math.min(5,poisson(Math.max(.3,Math.min(2.6,1.02-diff/30))));
+    const ag=Math.max(0,Math.min(5,poisson(Math.max(.3,Math.min(2.6,1.02-diff/30)))));
     return [hg,ag];
   }
   function applyResult(table,home,away,hg,ag){
