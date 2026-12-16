@@ -107,4 +107,5 @@ $('play').onclick=start;$('simulate').onclick=()=>{hs=Math.floor(Math.random()*4
 document.querySelectorAll('[data-move]').forEach(b=>{let k=b.dataset.move;b.addEventListener('pointerdown',e=>{e.preventDefault();keys[k]=true});['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>keys[k]=false))});
 $('pass').onclick=()=>{ball.vx=8;ball.vy=(Math.random()-.5)*7;$('info').textContent='Передача!'};$('shoot').onclick=()=>{ball.vx=17;ball.vy=(Math.random()-.5)*5;$('info').textContent='УДАР ПО ВОРОТАМ!'};
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
-</script></body></html>
+</script><script src="./leagues.js"></script>
+</body></html>
